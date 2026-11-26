@@ -1,0 +1,37 @@
+# rendered output: never commit
+out/
+**/out/
+
+# all media (videos, audio, images)
+*.mp4
+*.mov
+*.m4v
+*.webm
+*.mkv
+*.avi
+*.gif
+*.wav
+*.mp3
+*.aac
+*.m4a
+*.flac
+*.ogg
+*.png
+*.jpg
+*.jpeg
+*.webp
+*.bmp
+*.tif
+*.tiff
+*.svg
+
+# python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# secrets
+.env
+*.pem
+*.key
