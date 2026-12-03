@@ -13,6 +13,15 @@ pip install numpy scipy opencv-python pillow pygments
 python engine.py episodes/ep07_donut.py --out out/donut.mp4
 ```
 
+Some episodes use a different renderer (the line `STYLE` or `PITCH` near the top of the file tells you):
+
+```bash
+python tools/dots.py episodes/ep37_nighttrain.py --out out/train.mp4        # ep 37: glowing dots (PITCH = 8)
+python tools/ascii_scene.py episodes/epNN_x.py --out out/scene.mp4          # STYLE = "scene": full-colour ASCII scenes
+```
+
+Start your own scene from [`episodes/_template_scene.py`](episodes/_template_scene.py).
+
 Quick looks:
 
 ```bash
@@ -50,3 +59,14 @@ python engine.py episodes/ep07_donut.py --out out/short.mp4 --seconds 3   # firs
 | 24 | ASCII Mars | [ep24_mars.py](episodes/ep24_mars.py) | [YouTube](https://youtu.be/mPWW7rBpcAk) |
 | 25 | ASCII Jellyfish | [ep25_jellyfish.py](episodes/ep25_jellyfish.py) | [YouTube](https://youtu.be/mxEIOOH6eFk) |
 | 26 | ASCII Aurora | [ep26_aurora.py](episodes/ep26_aurora.py) | [YouTube](https://youtu.be/8v054ggfMZ4) |
+| 27 | ASCII Murmuration | [ep27_murmuration.py](episodes/ep27_murmuration.py) | [YouTube](https://youtu.be/-VY6-iZhPXY) |
+| 28 | ASCII Singing Plate | [ep28_sandplate.py](episodes/ep28_sandplate.py) | [YouTube](https://youtu.be/cbsY3GkDaaA) |
+| 29 | ASCII Comet | [ep29_comet.py](episodes/ep29_comet.py) | [YouTube](https://youtu.be/xtk6T9OisZY) |
+| 30 | ASCII Galton Board | [ep30_galton.py](episodes/ep30_galton.py) | [YouTube](https://youtu.be/RLH5EXCVyzg) |
+| 31 | ASCII Whirlpool | [ep31_whirlpool.py](episodes/ep31_whirlpool.py) | [YouTube](https://youtu.be/vAYa9yvFPfc) |
+| 32 | ASCII Ant Trail | [ep32_ants.py](episodes/ep32_ants.py) | [YouTube](https://youtu.be/8w8TOg5SrWw) |
+| 33 | ASCII Pendulum Wave | [ep33_pendwave.py](episodes/ep33_pendwave.py) | [YouTube](https://youtu.be/kBm2Mipunm0) |
+| 34 | ASCII Spider Web | [ep34_spiderweb.py](episodes/ep34_spiderweb.py) | [YouTube](https://youtu.be/rPZAYUms6OU) |
+| 35 | ASCII Darts for Pi | [ep35_darts.py](episodes/ep35_darts.py) | [YouTube](https://youtu.be/U2_MDabpBGc) |
+| 36 | ASCII Iron Filings | [ep36_filings.py](episodes/ep36_filings.py) | [YouTube](https://youtu.be/inV4ntz6SKY) |
+| 37 | Night Train, Dot by Dot | [ep37_nighttrain.py](episodes/ep37_nighttrain.py) | [YouTube](https://youtu.be/0ugQX2ovw1A) |

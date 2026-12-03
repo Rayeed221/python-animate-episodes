@@ -1,13 +1,16 @@
 #!/usr/bin/env python3
 """One command from episode file to delivery set. Uploads nothing.
 
-    python tools/produce.py episodes/ep06_x.py            # full run
-    python tools/produce.py episodes/ep06_x.py --tag v2   # a revision
-    python tools/produce.py episodes/ep06_x.py --preview  # 3 s, 720x1280
+    python tools/produce.py episodes/ep38_x.py            # full run
+    python tools/produce.py episodes/ep38_x.py --tag v2   # a revision
+    python tools/produce.py episodes/ep38_x.py --preview  # 3 s, 720x1280
 
 Steps: 1 gates on source + frames (stops on FAIL) -> 2 render ->
 3 gates on the video -> 4 QA pack (two contact sheets) + thumbnail ->
 5 prints the files to deliver.
+
+The renderer follows the episode's style (BIBLE 2): STYLE = "scene"
+uses tools/ascii_scene.py (Series 2), anything else engine.py.
 """
 import argparse
 import hashlib
@@ -21,7 +24,9 @@ from PIL import Image, ImageDraw
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "tools"))
 import engine  # noqa: E402
+from check import consts_of, style_of  # noqa: E402
 
 ART_TIMES = [0.5, 1.5, 3, 6, 10, 15, 20, 23.5]     # the QA contact sheet
 CODE_TIMES = [1.0, 12.0, 22.0]                     # start, middle, end
@@ -54,9 +59,12 @@ def small(frame, scale, label):
     return im
 
 
-def cover_score(res):
+def cover_score(res, scene):
     """best thumbnail: a lot of picture, but not a blob, and colourful"""
     lum, rgb = np.asarray(res[0], float), np.asarray(res[1], float)
+    if scene:                     # full scenes: bright, colourful, varied
+        sat = (rgb.max(-1) - rgb.min(-1)).mean() / 255
+        return rgb.mean() / 255 + sat + 0.5 * rgb.std() / 255
     fg = lum > 0.5
     if not fg.any():
         return 0.0
@@ -64,15 +72,24 @@ def cover_score(res):
     return min(fg.mean(), 0.22) + 0.3 * sat
 
 
-def qa_pack(ep_path, qa_dir, thumb):
+def renderer(ep_path, scene):
+    if scene:
+        from ascii_scene import AsciiSceneRenderer
+        r = AsciiSceneRenderer(str(ep_path), (1080, 1920))
+        return r, r.L.art_h, r.L.code_y
     r = engine.Renderer(str(ep_path), (1080, 1920))
+    return r, r.L.art_h, r.L.code_y
+
+
+def qa_pack(ep_path, qa_dir, thumb, scene):
+    r, art_h, code_y = renderer(ep_path, scene)
     qa_dir.mkdir(parents=True, exist_ok=True)
-    art = [small(r.frame(t)[:r.L.art_h], 0.33, f"{t}s") for t in ART_TIMES]
+    art = [small(r.frame(t)[:art_h], 0.33, f"{t}s") for t in ART_TIMES]
     grid(art, 4).save(qa_dir / "montage_art.png")
-    code = [small(r.frame(t)[r.L.code_y:], 0.42, f"{t}s") for t in CODE_TIMES]
+    code = [small(r.frame(t)[code_y:], 0.42, f"{t}s") for t in CODE_TIMES]
     grid(code, 3).save(qa_dir / "montage_code.png")
     times = np.arange(4, 22.01, 0.5)
-    best = max(times, key=lambda t: cover_score(r.ep.frame(float(t))))
+    best = max(times, key=lambda t: cover_score(r.ep.frame(float(t)), scene))
     Image.fromarray(r.frame(float(best))).save(thumb)
     return best
 
@@ -86,12 +103,14 @@ def main():
     a = ap.parse_args()
     ep = Path(a.episode).resolve()
     m = re.fullmatch(r"ep(\d\d)_([a-z0-9]+)\.py", ep.name)
-    if ep.name == "_template.py":
+    if ep.name.startswith("_template"):
         nn, slug = "00", "template"
     elif m:
         nn, slug = m.groups()
     else:
         sys.exit(f"{ep.name}: name it epNN_slug.py")
+    scene = style_of(consts_of(ep.read_text(encoding="utf-8"))) == "scene"
+    draw = ROOT / ("tools/ascii_scene.py" if scene else "engine.py")
     tag = f"_{a.tag}" if a.tag else ""
     out = ROOT / "out"
     out.mkdir(exist_ok=True)
@@ -102,11 +121,11 @@ def main():
         sys.exit("STOP: fix the FAIL lines above, then run again")
     if a.preview:
         prev = out / "preview.mp4"
-        run([py, ROOT / "engine.py", ep, "--out", prev, "--size",
-             "720x1280", "--seconds", "3", "--no-audio"], "preview render")
+        run([py, draw, ep, "--out", prev, "--size", "720x1280",
+             "--seconds", "3", "--no-audio"], "preview render")
         print(f"\npreview: {prev}")
         return
-    if run([py, ROOT / "engine.py", ep, "--out", mp4], "2/5 render"):
+    if run([py, draw, ep, "--out", mp4], "2/5 render"):
         sys.exit("STOP: render failed")
     if run([py, ROOT / "tools/check.py", "--video-only", mp4],
            "3/5 gates: video"):
@@ -115,7 +134,7 @@ def main():
     print("\n== 4/5 QA pack + thumbnail", flush=True)
     qa = out / f"ep{nn}_qa{tag}"
     thumb = out / f"ep{nn}_thumb{tag}.png"
-    best = qa_pack(ep, qa, thumb)
+    best = qa_pack(ep, qa, thumb, scene)
     code = out / f"ep{nn}_{slug}{tag}.py"      # a revision never overwrites
     code.write_bytes(ep.read_bytes())
 

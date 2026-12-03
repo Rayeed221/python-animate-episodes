@@ -8,6 +8,11 @@
 Every rule prints PASS, WARN or FAIL. Exit code 1 if anything FAILs
 (for --same: if the pictures differ). The numbers in this file are the
 gate values listed in BIBLE.md section 8: change both together.
+
+Two styles (BIBLE 2): an episode with STYLE = "scene" is a Series 2
+full-colour ASCII scene rendered by tools/ascii_scene.py and judged by
+the scene profile (SCENE below). Anything else is a Series 1 "classic"
+episode rendered by engine.py, judged exactly as before.
 """
 import argparse
 import ast
@@ -32,6 +37,19 @@ TIMES = [0.0, 0.5, 1.0, 1.5, 2.0, 3.0, 5.0, 8.0, 12.0, 16.0, 20.0, 23.5]
 FLICKER_AT = [2, 5, 8, 11, 14, 17, 20, 23]
 FG = 0.5                      # lum above this counts as "the picture"
 SLUG = re.compile(r"ep(\d\d)_([a-z0-9]+)\.py")
+
+# Series 2 scene profile (BIBLE 2b and 8b)
+SCENE = {
+    "max_line": 78,                       # code font is 21 px: 81 fit
+    "lines_warn": (200, 650), "lines_fail": (120, 900),
+    "glow": (0.15, 0.7),
+    "hud_items": 4, "hud_len": 24,        # one row of counters
+    "story": 0.06,                        # S1 change, see D9s
+}
+
+
+def style_of(c):
+    return "scene" if c.get("STYLE") == "scene" else "classic"
 
 
 class Report:
@@ -84,6 +102,10 @@ def check_source(path, r):
     text = path.read_text(encoding="utf-8")
     lines = text.split("\n")
     n = len(text.rstrip("\n").split("\n"))
+    c = consts_of(text)
+    scene = style_of(c) == "scene"
+    print(f"style: {'scene (Series 2)' if scene else 'classic (Series 1)'}")
+    max_line = SCENE["max_line"] if scene else MAX_LINE
     m = SLUG.fullmatch(path.name)
     template = path.name.startswith("_")
     r.rule(m or template, "S1", f"file name {path.name}",
@@ -92,8 +114,8 @@ def check_source(path, r):
     doc = re.fullmatch(r'"""ep (\d\d) - .+\."""', lines[0])
     r.rule(doc and doc.group(1) == num, "S2", "line 1 is the docstring",
            'line 1 must be """ep NN - hook. one fact.""" (NN = file number)')
-    long = [(i + 1, len(s)) for i, s in enumerate(lines) if len(s) > MAX_LINE]
-    r.rule(not long, "S3", f"every line <= {MAX_LINE} chars",
+    long = [(i + 1, len(s)) for i, s in enumerate(lines) if len(s) > max_line]
+    r.rule(not long, "S3", f"every line <= {max_line} chars",
            f"{len(long)} lines are cut off in the video, e.g. line "
            f"{long[0][0]} has {long[0][1]} chars" if long else "")
     ws = [i + 1 for i, s in enumerate(lines) if "\t" in s or s != s.rstrip()]
@@ -123,8 +145,9 @@ def check_source(path, r):
     r.rule(not bad, "S8", "no file/print/dynamic code",
            f"remove calls to {bad}")
 
-    c = consts_of(text)
     need = ["TITLE", "DURATION", "FPS", "ACCENT", "GLOW", "MUSIC", "LEVELS"]
+    if scene:
+        need.append("FOCUS")
     missing = [k for k in need if k not in c]
     if not r.rule(not missing, "S9", "metadata constants present",
                   f"missing or not literal: {missing}"):
@@ -136,8 +159,9 @@ def check_source(path, r):
     r.rule(len(acc) == 3 and all(isinstance(v, int) and 0 <= v <= 255
                                  for v in acc), "S11", "ACCENT is (r, g, b)",
            f"ACCENT {acc} must be three ints 0..255")
-    r.rule(0.4 <= c["GLOW"] <= 1.2, "S12", f"GLOW {c['GLOW']}",
-           f"GLOW {c['GLOW']} outside 0.4..1.2", level="WARN")
+    glo, ghi = SCENE["glow"] if scene else (0.4, 1.2)
+    r.rule(glo <= c["GLOW"] <= ghi, "S12", f"GLOW {c['GLOW']}",
+           f"GLOW {c['GLOW']} outside {glo}..{ghi}", level="WARN")
     mus = c["MUSIC"]
     r.rule(isinstance(mus, dict) and isinstance(mus.get("seed"), int)
            and mus.get("mode") in MODES, "S13",
@@ -147,19 +171,28 @@ def check_source(path, r):
     std = engine.DEFAULT_LEVELS
     r.rule(len(lv) == 8 and lv[0] == " ", "S14", "LEVELS: 8 groups, dark first",
            "LEVELS needs 8 glyph groups, first group a single space")
-    r.rule(len(lv) == 8 and all(set(a) == set(b) for a, b in zip(lv, std)),
-           "S15", "LEVELS = the series glyph set",
-           "LEVELS differs from the series glyph set (BIBLE 3)",
-           level="WARN")
+    if not scene:
+        r.rule(len(lv) == 8 and all(set(a) == set(b) for a, b in zip(lv, std)),
+               "S15", "LEVELS = the series glyph set",
+               "LEVELS differs from the series glyph set (BIBLE 3)",
+               level="WARN")
 
     speed = n / (c["DURATION"] - 3.5)
-    lo, hi = LINES_WARN
-    flo, fhi = LINES_FAIL
+    lo, hi = SCENE["lines_warn"] if scene else LINES_WARN
+    flo, fhi = SCENE["lines_fail"] if scene else LINES_FAIL
     level = "FAIL" if not flo <= n <= fhi else "WARN"
     r.rule(lo <= n <= hi or template, "S16",
            f"{n} lines, scrolls {speed:.1f} lines/s",
            f"{n} lines scroll at {speed:.1f} lines/s; aim for {lo}-{hi}",
            level=level)
+    if scene:
+        defs = set(funcs)
+        bad_f = [nm for _, nm in c["FOCUS"] if nm not in defs]
+        ts = [t for t, _ in c["FOCUS"]]
+        r.rule(not bad_f and ts == sorted(ts) and len(ts) >= 6, "S19",
+               f"FOCUS: {len(ts)} beats, all defs exist",
+               f"FOCUS needs >= 6 beats in time order naming real defs "
+               f"(missing {bad_f})")
 
     others = {}
     for p in sorted(path.parent.glob("ep[0-9][0-9]_*.py")):
@@ -171,7 +204,7 @@ def check_source(path, r):
     r.rule(not clash, "S17", "music seed is new", f"same music as {clash}",
            level="WARN")
     prev = sibling(path, int(num) - 1) if m else None
-    if prev:
+    if prev and not scene:
         pc = consts_of(prev.read_text(encoding="utf-8"))
         same_hue = abs(hue(acc) - hue(pc["ACCENT"])) < 0.08
         same_mode = pc["MUSIC"]["mode"] == mus.get("mode")
@@ -185,13 +218,23 @@ def check_source(path, r):
 # ---------------------------------------------------------------- frames
 
 def check_frames(path, r, c):
-    L = engine.Layout(1080, 1920)
-    R, C = L.rows, L.cols
+    scene = style_of(c) == "scene"
+    ep = None
     try:
-        ep = engine.load_episode(str(path))
-        t0 = time.time()
-        ep.setup(C, R)
-        setup_s = time.time() - t0
+        if scene:
+            sys.path.insert(0, str(ROOT / "tools"))
+            from ascii_scene import AsciiSceneRenderer
+            t0 = time.time()
+            rend = AsciiSceneRenderer(str(path), (1080, 1920))
+            setup_s = time.time() - t0
+            ep, R, C = rend.ep, rend.rows, rend.cols
+        else:
+            L = engine.Layout(1080, 1920)
+            R, C = L.rows, L.cols
+            ep = engine.load_episode(str(path))
+            t0 = time.time()
+            ep.setup(C, R)
+            setup_s = time.time() - t0
     except Exception as e:
         r.say("FAIL", "D1", f"import/setup crashed: {type(e).__name__}: {e}")
         return
@@ -240,6 +283,63 @@ def check_frames(path, r, c):
            "frame(12) changed after frame(3): state leaks between frames "
            "(in-place edit of S[...]? unseeded random?)")
 
+    if scene:
+        check_scene_frames(r, lum, rgb)
+    else:
+        check_classic_frames(r, lum, R, C)
+
+    rel = mad = 0.0
+    for t in FLICKER_AT:
+        x = np.asarray(ep.frame(t)[0], float)
+        y = np.asarray(ep.frame(t + 1 / 30)[0], float)
+        top = max(x.mean(), y.mean(), 0.02)
+        rel = max(rel, abs(x.mean() - y.mean()) / top)
+        mad = max(mad, float(np.abs(x - y).mean()))
+    lvl = "FAIL" if rel > 0.60 or mad > 0.15 else "WARN"
+    r.rule(rel <= 0.30 and mad <= 0.08, "D11",
+           f"no strobing (step {rel:.0%}, noise {mad:.3f})",
+           f"flicker: brightness jumps {rel:.0%} in one frame, "
+           f"per-cell change {mad:.3f}", level=lvl)
+
+    huds = [list(res[t][2]) for t in TIMES]
+    longest = max(len(s) for h in huds for s in h)
+    if scene:
+        n_max, l_max = SCENE["hud_items"], SCENE["hud_len"]
+        ok = all(len(h) <= n_max for h in huds) and longest <= l_max
+        r.rule(ok, "D13", f"HUD: <= {n_max} counters, longest {longest}",
+               f"HUD must be <= {n_max} counters of <= {l_max} chars "
+               f"(longest {longest})")
+    else:
+        r.rule(all(len(h) <= 3 for h in huds) and longest <= 30, "D13",
+               f"HUD: <= 3 lines, longest {longest}",
+               f"HUD must be <= 3 lines of <= 30 chars (longest {longest})",
+               level="FAIL" if longest > 40 or any(len(h) > 3 for h in huds)
+               else "WARN")
+    if any(len(res[t]) == 4 for t in TIMES):
+        k = c.get("SPECIAL", "")
+        sp = [np.asarray(res[t][3]) for t in TIMES if len(res[t]) == 4]
+        ok = (isinstance(k, str) and all(s.shape == (R, C) for s in sp)
+              and min(s.min() for s in sp) >= -1
+              and max(s.max() for s in sp) < max(len(k), 1))
+        r.rule(ok, "D14", f"special glyph map ok ({len(k)} glyphs)",
+               "4th return value must be an int (rows, cols) array in "
+               "-1..len(SPECIAL)-1, with SPECIAL defined")
+    avg = float(np.mean(secs))
+    r.rule(avg <= 0.15, "D15", f"frame() {avg * 1000:.0f} ms avg",
+           f"frame() takes {avg * 1000:.0f} ms: vectorise (target <= 150)",
+           level="WARN" if avg <= 0.4 else "FAIL")
+    try:
+        if scene:
+            img = rend.frame(12.0)
+        else:
+            img = engine.Renderer(str(path), (1080, 1920)).frame(12.0)
+        r.rule(img.shape == (1920, 1080, 3) and img.dtype == np.uint8, "D16",
+               "renderer makes a full frame", f"renderer output {img.shape}")
+    except Exception as e:
+        r.say("FAIL", "D16", f"renderer failed: {type(e).__name__}: {e}")
+
+
+def check_classic_frames(r, lum, R, C):
     cov = {t: float((lum[t] > FG).mean()) for t in TIMES}
     r.rule(cov[2.0] >= 0.0025, "D6", f"hook: picture at 2 s ({cov[2.0]:.1%})",
            f"screen is nearly empty at 2 s ({cov[2.0]:.2%}): viewers swipe")
@@ -257,19 +357,6 @@ def check_frames(path, r, c):
     late = np.median([cov[t] for t in TIMES if t >= 5])
     r.rule(late >= 0.02, "D10", f"median coverage after 5 s {late:.1%}",
            f"mostly empty after 5 s ({late:.1%})", level="WARN")
-
-    rel = mad = 0.0
-    for t in FLICKER_AT:
-        x = np.asarray(ep.frame(t)[0], float)
-        y = np.asarray(ep.frame(t + 1 / 30)[0], float)
-        top = max(x.mean(), y.mean(), 0.02)
-        rel = max(rel, abs(x.mean() - y.mean()) / top)
-        mad = max(mad, float(np.abs(x - y).mean()))
-    lvl = "FAIL" if rel > 0.60 or mad > 0.15 else "WARN"
-    r.rule(rel <= 0.30 and mad <= 0.08, "D11",
-           f"no strobing (step {rel:.0%}, noise {mad:.3f})",
-           f"flicker: brightness jumps {rel:.0%} in one frame, "
-           f"per-cell change {mad:.3f}", level=lvl)
     ring = np.zeros((R, C), bool)
     ring[0, :] = ring[-1, :] = ring[:, 0] = ring[:, -1] = True
     edge = max(((lum[t] > FG) & ring).sum() / max((lum[t] > FG).sum(), 1)
@@ -278,32 +365,33 @@ def check_frames(path, r, c):
            f"{edge:.1%} of the picture touches the frame edge (cropped?)",
            level="WARN")
 
-    huds = [list(res[t][2]) for t in TIMES]
-    longest = max(len(s) for h in huds for s in h)
-    r.rule(all(len(h) <= 3 for h in huds) and longest <= 30, "D13",
-           f"HUD: <= 3 lines, longest {longest}",
-           f"HUD must be <= 3 lines of <= 30 chars (longest {longest})",
-           level="FAIL" if longest > 40 or any(len(h) > 3 for h in huds)
-           else "WARN")
-    if any(len(res[t]) == 4 for t in TIMES):
-        k = c.get("SPECIAL", "")
-        sp = [np.asarray(res[t][3]) for t in TIMES if len(res[t]) == 4]
-        ok = (isinstance(k, str) and all(s.shape == (R, C) for s in sp)
-              and min(s.min() for s in sp) >= -1
-              and max(s.max() for s in sp) < max(len(k), 1))
-        r.rule(ok, "D14", f"special glyph map ok ({len(k)} glyphs)",
-               "4th return value must be an int (rows, cols) array in "
-               "-1..len(SPECIAL)-1, with SPECIAL defined")
-    avg = float(np.mean(secs))
-    r.rule(avg <= 0.15, "D15", f"frame() {avg * 1000:.0f} ms avg",
-           f"frame() takes {avg * 1000:.0f} ms: vectorise (target <= 150)",
-           level="WARN" if avg <= 0.4 else "FAIL")
-    try:
-        img = engine.Renderer(str(path), (1080, 1920)).frame(12.0)
-        r.rule(img.shape == (1920, 1080, 3) and img.dtype == np.uint8, "D16",
-               "engine renders a full frame", f"engine output {img.shape}")
-    except Exception as e:
-        r.say("FAIL", "D16", f"engine failed: {type(e).__name__}: {e}")
+
+def check_scene_frames(r, lum, rgb):
+    """Series 2: a full scene that builds or transforms (BIBLE 8b)"""
+    bright = {t: float(rgb[t].mean()) for t in TIMES}
+    r.rule(bright[1.0] >= 12, "D6", f"something visible at 1 s "
+           f"(mean {bright[1.0]:.0f})",
+           f"frame is near black at 1 s (mean {bright[1.0]:.0f}): viewers "
+           "swipe")
+    fill = float((lum[12.0] > 0.15).mean())
+    r.rule(fill >= 0.35, "D7", f"scene fills the frame ({fill:.0%} inked)",
+           f"only {fill:.0%} of cells carry ink at 12 s: a scene should "
+           "fill the frame", level="WARN")
+    sat = rgb[12.0].max(-1) - rgb[12.0].min(-1)
+    colour = float((sat > 40).mean())
+    r.rule(colour >= 0.15, "D8", f"full colour ({colour:.0%} saturated)",
+           f"only {colour:.0%} of cells are coloured: Series 2 is "
+           "full colour", level="WARN")
+    story = float(np.abs(rgb[16.0] - rgb[1.5]).mean() / 255)
+    r.rule(story >= SCENE["story"], "D9", f"the scene changes "
+           f"between 1.5 s and 16 s ({story:.3f})",
+           f"1.5 s and 16 s look almost the same ({story:.3f}): build "
+           "or transform the scene (BIBLE 4b)", level="WARN")
+    beats = sum(float(np.abs(rgb[b] - rgb[a]).mean()) > 2.0
+                for a, b in zip(TIMES[2:-1], TIMES[3:]))
+    r.rule(beats >= 5, "D10", f"{beats} visible beats over the video",
+           f"only {beats} of the checkpoints show change: add beats",
+           level="WARN")
 
 
 # ----------------------------------------------------------------- video
@@ -368,10 +456,17 @@ def check_video(mp4, r):
 # ------------------------------------------------------------------ same
 
 def check_same(old, new, r):
-    L = engine.Layout(1080, 1920)
-    a, b = engine.load_episode(old), engine.load_episode(new)
-    a.setup(L.cols, L.rows)
-    b.setup(L.cols, L.rows)
+    c = consts_of(Path(new).read_text(encoding="utf-8"))
+    if style_of(c) == "scene":
+        sys.path.insert(0, str(ROOT / "tools"))
+        from ascii_scene import AsciiSceneRenderer
+        a = AsciiSceneRenderer(old, (1080, 1920)).ep
+        b = AsciiSceneRenderer(new, (1080, 1920)).ep
+    else:
+        L = engine.Layout(1080, 1920)
+        a, b = engine.load_episode(old), engine.load_episode(new)
+        a.setup(L.cols, L.rows)
+        b.setup(L.cols, L.rows)
     worst = 0.0
     for t in TIMES:
         x, y = a.frame(t), b.frame(t)
