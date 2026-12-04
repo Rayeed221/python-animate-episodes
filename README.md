@@ -72,3 +72,4 @@ python engine.py episodes/ep07_donut.py --out out/short.mp4 --seconds 3   # firs
 | 37 | Night Train, Dot by Dot | [ep37_nighttrain.py](episodes/ep37_nighttrain.py) | [YouTube](https://youtu.be/0ugQX2ovw1A) |
 | 38 | Snowy Cabin Night | [ep38_cabin.py](episodes/ep38_cabin.py) | [YouTube](https://youtu.be/oIuOu1N9V08) |
 | 39 | Snowman Builds Himself | [ep39_snowman.py](episodes/ep39_snowman.py) | [YouTube](https://youtu.be/1gk5HNubO98) |
+| 40 | Rainy Study Desk | [ep40_rainydesk.py](episodes/ep40_rainydesk.py) | (soon) |
