@@ -75,4 +75,4 @@ python engine.py episodes/ep07_donut.py --out out/short.mp4 --seconds 3   # firs
 | 40 | Rainy Study Desk | [ep40_rainydesk.py](episodes/ep40_rainydesk.py) | [YouTube](https://youtu.be/OlTkfbLE4IM) |
 | 41 | ASCII Rooftop Telescope | [ep41_telescope.py](episodes/ep41_telescope.py) | [YouTube](https://youtu.be/oyeTeoNqgaY) |
 | 42 | ASCII Balloons at Sunrise | [ep42_balloons.py](episodes/ep42_balloons.py) | [YouTube](https://youtu.be/vyHySCYs9mM) |
-| 43 | ASCII Tree Lighting | [ep43_treelighting.py](episodes/ep43_treelighting.py) | YouTube soon |
+| 43 | ASCII Tree Lighting | [ep43_treelighting.py](episodes/ep43_treelighting.py) | [YouTube](https://youtu.be/lWkSLCX7Dts) |
