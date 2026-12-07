@@ -74,4 +74,4 @@ python engine.py episodes/ep07_donut.py --out out/short.mp4 --seconds 3   # firs
 | 39 | Snowman Builds Himself | [ep39_snowman.py](episodes/ep39_snowman.py) | [YouTube](https://youtu.be/1gk5HNubO98) |
 | 40 | Rainy Study Desk | [ep40_rainydesk.py](episodes/ep40_rainydesk.py) | [YouTube](https://youtu.be/OlTkfbLE4IM) |
 | 41 | ASCII Rooftop Telescope | [ep41_telescope.py](episodes/ep41_telescope.py) | [YouTube](https://youtu.be/oyeTeoNqgaY) |
-| 42 | ASCII Balloons at Sunrise | [ep42_balloons.py](episodes/ep42_balloons.py) | (YouTube soon) |
+| 42 | ASCII Balloons at Sunrise | [ep42_balloons.py](episodes/ep42_balloons.py) | [YouTube](https://youtu.be/vyHySCYs9mM) |
