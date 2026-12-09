@@ -78,3 +78,4 @@ python engine.py episodes/ep07_donut.py --out out/short.mp4 --seconds 3   # firs
 | 43 | ASCII Tree Lighting | [ep43_treelighting.py](episodes/ep43_treelighting.py) | [YouTube](https://youtu.be/lWkSLCX7Dts) |
 | 44 | Why penguins take turns in the cold 🐧 | [ep44_penguins.py](episodes/ep44_penguins.py) | [YouTube](https://youtu.be/0QEnaEAMOv4) |
 | 45 | ASCII Volcano at Night (long-form walkthrough) | [ep45_volcano.py](episodes/ep45_volcano.py) | [YouTube](https://youtu.be/Q9WYwNc93PM) |
+| 46 | Why the Geminids come from an asteroid ☄️ | [ep46_geminids.py](episodes/ep46_geminids.py) | [YouTube](https://youtu.be/7sAsMbsvMCM) |
