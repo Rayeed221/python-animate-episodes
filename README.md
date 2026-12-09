@@ -76,3 +76,4 @@ python engine.py episodes/ep07_donut.py --out out/short.mp4 --seconds 3   # firs
 | 41 | ASCII Rooftop Telescope | [ep41_telescope.py](episodes/ep41_telescope.py) | [YouTube](https://youtu.be/oyeTeoNqgaY) |
 | 42 | ASCII Balloons at Sunrise | [ep42_balloons.py](episodes/ep42_balloons.py) | [YouTube](https://youtu.be/vyHySCYs9mM) |
 | 43 | ASCII Tree Lighting | [ep43_treelighting.py](episodes/ep43_treelighting.py) | [YouTube](https://youtu.be/lWkSLCX7Dts) |
+| 44 | Why penguins take turns in the cold 🐧 | [ep44_penguins.py](episodes/ep44_penguins.py) | [YouTube](https://youtu.be/0QEnaEAMOv4) |
