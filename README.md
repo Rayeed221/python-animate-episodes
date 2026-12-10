@@ -79,3 +79,4 @@ python engine.py episodes/ep07_donut.py --out out/short.mp4 --seconds 3   # firs
 | 44 | Why penguins take turns in the cold 🐧 | [ep44_penguins.py](episodes/ep44_penguins.py) | [YouTube](https://youtu.be/0QEnaEAMOv4) |
 | 45 | ASCII Volcano at Night (long-form walkthrough) | [ep45_volcano.py](episodes/ep45_volcano.py) | [YouTube](https://youtu.be/Q9WYwNc93PM) |
 | 46 | Why the Geminids come from an asteroid ☄️ | [ep46_geminids.py](episodes/ep46_geminids.py) | [YouTube](https://youtu.be/7sAsMbsvMCM) |
+| 47 | Why fog lifts when the sun comes up 🌫️ | [ep47_fogvillage.py](episodes/ep47_fogvillage.py) | [YouTube](https://youtu.be/jsSqw4oYKYE) |
