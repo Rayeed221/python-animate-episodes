@@ -80,3 +80,4 @@ python engine.py episodes/ep07_donut.py --out out/short.mp4 --seconds 3   # firs
 | 45 | ASCII Volcano at Night (long-form walkthrough) | [ep45_volcano.py](episodes/ep45_volcano.py) | [YouTube](https://youtu.be/Q9WYwNc93PM) |
 | 46 | Why the Geminids come from an asteroid ☄️ | [ep46_geminids.py](episodes/ep46_geminids.py) | [YouTube](https://youtu.be/7sAsMbsvMCM) |
 | 47 | Why fog lifts when the sun comes up 🌫️ | [ep47_fogvillage.py](episodes/ep47_fogvillage.py) | [YouTube](https://youtu.be/jsSqw4oYKYE) |
+| 48 | Why lakes freeze from the top down ❄️ | [ep48_frozenlake.py](episodes/ep48_frozenlake.py) | [YouTube](https://youtu.be/ofMgltODn4s) |
