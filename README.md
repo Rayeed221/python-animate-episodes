@@ -82,3 +82,4 @@ python engine.py episodes/ep07_donut.py --out out/short.mp4 --seconds 3   # firs
 | 47 | Why fog lifts when the sun comes up 🌫️ | [ep47_fogvillage.py](episodes/ep47_fogvillage.py) | [YouTube](https://youtu.be/jsSqw4oYKYE) |
 | 48 | Why lakes freeze from the top down ❄️ | [ep48_frozenlake.py](episodes/ep48_frozenlake.py) | [YouTube](https://youtu.be/ofMgltODn4s) |
 | 49 | ASCII Potter's Wheel 🏺 | [ep49_potterswheel.py](episodes/ep49_potterswheel.py) | [YouTube](https://youtu.be/lT9G-5cCYmc) |
+| 50 | ASCII Tea Stall at Night ☕ | [ep50_teastall.py](episodes/ep50_teastall.py) | [YouTube](https://youtu.be/LI8mw7Buiqc) |
