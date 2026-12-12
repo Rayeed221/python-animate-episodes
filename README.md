@@ -83,3 +83,4 @@ python engine.py episodes/ep07_donut.py --out out/short.mp4 --seconds 3   # firs
 | 48 | Why lakes freeze from the top down ❄️ | [ep48_frozenlake.py](episodes/ep48_frozenlake.py) | [YouTube](https://youtu.be/ofMgltODn4s) |
 | 49 | ASCII Potter's Wheel 🏺 | [ep49_potterswheel.py](episodes/ep49_potterswheel.py) | [YouTube](https://youtu.be/lT9G-5cCYmc) |
 | 50 | ASCII Tea Stall at Night ☕ | [ep50_teastall.py](episodes/ep50_teastall.py) | [YouTube](https://youtu.be/LI8mw7Buiqc) |
+| 51 | Six seasons on one riverbank 🌾 | [ep51_sixseasons.py](episodes/ep51_sixseasons.py) | YouTube soon |
