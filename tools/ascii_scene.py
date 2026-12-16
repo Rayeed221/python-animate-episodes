@@ -15,6 +15,10 @@ Optional episode settings:
     WASH    float   strength of the colour wash behind letters (0.2)
     FOCUS   list    [(t, "func"), ...] code arrives at `def func` at t
     HANDLE  str     signature above the HUD (default "@python.animate")
+    ZOOM    dict    {"cell": (row, col), "end": s}: the video opens on that
+                    one letter filling the art panel and pulls back to the
+                    whole grid by `end` seconds (letters redrawn at every
+                    size, never an upscaled bitmap)
 The renderer sets ep.ASPECT = art height / art width before setup().
 
     python tools/ascii_scene.py episodes/ep38_x.py --out out/ep38.mp4
@@ -70,6 +74,8 @@ class AsciiSceneRenderer:
         self.f_hud = ImageFont.truetype(engine.REG, max(8, round(20 * s)))
         self.f_bar = ImageFont.truetype(engine.BOLD, max(8, round(21 * s)))
         self.chrome = self._chrome()
+        self.zoom = getattr(ep, "ZOOM", None)
+        self._fonts = {}
 
     def _atlas(self, levels):
         cw, ch = self.cw, self.ch
@@ -80,6 +86,7 @@ class AsciiSceneRenderer:
             off.append(len(chars))
             cnt.append(len(g))
             chars.extend(g)
+        self.chars = chars
         self.glyphs = np.zeros((len(chars), ch, cw), np.float32)
         for i, c in enumerate(chars):
             im = Image.new("L", (cw, ch), 0)
@@ -143,11 +150,64 @@ class AsciiSceneRenderer:
         ink = np.minimum(col * 1.45 + 16, 255)
         return col * self.wash * (1 - g) + ink * g
 
+    def _font(self, px):
+        if px not in self._fonts:
+            self._fonts[px] = ImageFont.truetype(engine.BOLD, px)
+        return self._fonts[px]
+
+    def zoomed(self, lum, rgb, t):
+        """the art panel seen through a camera that starts on one letter
+        and pulls back; each visible letter is drawn at its zoomed size"""
+        cw, ch, aw, ah = self.cw, self.ch, self.aw, self.ah
+        r0, c0 = self.zoom["cell"]
+        end = float(self.zoom["end"])
+        z0 = ah / ch                                   # one letter = panel
+        u = np.clip((t - 0.15) / (end - 0.15), 0, 1)
+        u = u * u * (3 - 2 * u)
+        z = z0 ** (1 - u)
+        if z <= 1.0005:
+            return self.raster(lum, rgb, t)
+        w = (1 / z - 1 / z0) / (1 - 1 / z0)            # 0 -> 1
+        cx = (c0 + 0.5) * cw + (aw / 2 - (c0 + 0.5) * cw) * w
+        cy = (r0 + 0.5) * ch + (ah / 2 - (r0 + 0.5) * ch) * w
+        vw, vh = aw / z, ah / z
+        x0 = float(np.clip(cx - vw / 2, 0, aw - vw))
+        y0 = float(np.clip(cy - vh / 2, 0, ah - vh))
+        R, C = lum.shape
+        ci = np.clip(((x0 + (np.arange(aw) + 0.5) / z) // cw).astype(int),
+                     0, C - 1)
+        ri = np.clip(((y0 + (np.arange(ah) + 0.5) / z) // ch).astype(int),
+                     0, R - 1)
+        col = rgb[ri][:, ci]
+        lvl = np.clip((lum * self.nlev).astype(np.int32), 0, self.nlev - 1)
+        v = self.var + self.shimmer * int(t * 4)
+        idx = self.off[lvl] + v % self.cnt[lvl]
+        size = max(6, round(ch * z * 1.02))
+        font = self._font(size)
+        asc, desc = font.getmetrics()
+        mask = Image.new("L", (aw, ah), 0)
+        d = ImageDraw.Draw(mask)
+        for r in range(ri[0], ri[-1] + 1):
+            py = (r * ch - y0) * z + ch * z / 2 + (asc - desc) / 2
+            for c in range(ci[0], ci[-1] + 1):
+                chr_ = self.chars[idx[r, c]]
+                if chr_ == " ":
+                    continue
+                px = (c * cw - x0) * z + cw * z / 2
+                d.text((px, py), chr_, font=font, fill=255, anchor="ms")
+        g = (np.asarray(mask, np.float32) / 255)[..., None]
+        ink = np.minimum(col * 1.45 + 16, 255)
+        return col * self.wash * (1 - g) + ink * g
+
     def frame(self, t):
         L = self.L
         lum, rgb, hud = self.ep.frame(t)[:3]
-        art = self.raster(np.asarray(lum, np.float32),
-                          np.asarray(rgb, np.float32), t)
+        lum = np.asarray(lum, np.float32)
+        rgb = np.asarray(rgb, np.float32)
+        if self.zoom and t < float(self.zoom["end"]):
+            art = self.zoomed(lum, rgb, t)
+        else:
+            art = self.raster(lum, rgb, t)
         art = engine.add_bloom(art, self.bloom)
         out = self.chrome.copy()
         out[:self.ah, self.ax:self.ax + self.aw] = np.clip(art, 0, 255).astype(

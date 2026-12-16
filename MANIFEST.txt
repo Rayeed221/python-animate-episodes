@@ -1,5 +1,5 @@
 2207a10fe2c14d4a127f84a5d04b7d56064d049e  engine.py
-bf87fffee322fcf28ff8ee2ebb6883deee3b0bb8  tools/ascii_scene.py
+f0c64527be65c7aeccaee8780605546bdd4654a0  tools/ascii_scene.py
 02f0494c636212727c9dd44adfda19b7f436be03  tools/check.py
 ab5c9a0a680e5b657622dabf78df9aa1bb1905e2  tools/dots.py
 ed54dbb2ab59e3d4365c0346936f4b63b39068ce  tools/produce.py
