@@ -87,4 +87,4 @@ python engine.py episodes/ep07_donut.py --out out/short.mp4 --seconds 3   # firs
 | 52 | Dhaka lights up red and green for Victory Day 🇧🇩 | [ep52_victoryday.py](episodes/ep52_victoryday.py) | [YouTube](https://youtu.be/-gXLbW9mF7k) |
 | 53 | a dream walk home through bamboo, in ASCII 🌙 | [ep53_dreamwalk.py](episodes/ep53_dreamwalk.py) | [YouTube](https://youtu.be/z1OI7lfjClE) |
 | 54 | Seven walls rise at dawn for Victory Day 🇧🇩 | [ep54_smritisoudho.py](episodes/ep54_smritisoudho.py) | [YouTube](https://youtu.be/l4so8dVn4Y0) |
-| 55 | A dawn walk along a misty forest stream 🌲 | [ep55_foreststream.py](episodes/ep55_foreststream.py) | |
+| 55 | A dawn walk along a misty forest stream 🌲 | [ep55_foreststream.py](episodes/ep55_foreststream.py) | [YouTube](https://youtu.be/-uOGibeGyNc) |
