@@ -88,4 +88,4 @@ python engine.py episodes/ep07_donut.py --out out/short.mp4 --seconds 3   # firs
 | 53 | a dream walk home through bamboo, in ASCII 🌙 | [ep53_dreamwalk.py](episodes/ep53_dreamwalk.py) | [YouTube](https://youtu.be/z1OI7lfjClE) |
 | 54 | Seven walls rise at dawn for Victory Day 🇧🇩 | [ep54_smritisoudho.py](episodes/ep54_smritisoudho.py) | [YouTube](https://youtu.be/l4so8dVn4Y0) |
 | 55 | A dawn walk along a misty forest stream 🌲 | [ep55_foreststream.py](episodes/ep55_foreststream.py) | [YouTube](https://youtu.be/-uOGibeGyNc) |
-| 56 | A whole Christmas room inside one bauble 🎄 | [ep56_bauble.py](episodes/ep56_bauble.py) |  |
+| 56 | A whole Christmas room inside one bauble 🎄 | [ep56_bauble.py](episodes/ep56_bauble.py) | [YouTube](https://youtu.be/DFAuKp5MaCE) |
