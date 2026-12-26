@@ -90,4 +90,4 @@ python engine.py episodes/ep07_donut.py --out out/short.mp4 --seconds 3   # firs
 | 55 | A dawn walk along a misty forest stream 🌲 | [ep55_foreststream.py](episodes/ep55_foreststream.py) | [YouTube](https://youtu.be/-uOGibeGyNc) |
 | 56 | A whole Christmas room inside one bauble 🎄 | [ep56_bauble.py](episodes/ep56_bauble.py) | [YouTube](https://youtu.be/DFAuKp5MaCE) |
 | 57 | One breath before the draw ⚔️ | [ep57_samurai.py](episodes/ep57_samurai.py) | [YouTube](https://youtu.be/9lgrk8GGu1s) |
-| 58 | Why only the red signs are real neon 🌃 | [ep58_neonalley.py](episodes/ep58_neonalley.py) | — |
+| 58 | Why only the red signs are real neon 🌃 | [ep58_neonalley.py](episodes/ep58_neonalley.py) | [YouTube](https://youtu.be/Yrc-nwEeAEw) |
